@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>امتحان: مهارات البيع العقاري السبع</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #1F3D2B;
+    --green-light: #2C5138;
+    --gold: #C9971F;
+    --cream: #F7F3EC;
+    --ink: #2B2A25;
+    --muted: #8a8370;
+    --card: #ffffff;
+    --danger: #B5432D;
+    --ok: #2F7D4F;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Tajawal', 'Cairo', Tahoma, sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    direction: rtl;
+  }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--green);
+    color: var(--cream);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+  .brand { display: flex; flex-direction: column; }
+  .brand .eyebrow {
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--gold);
+  }
+  .brand .title { font-family: 'Cairo'; font-size: 16px; font-weight: 800; }
+  .timer-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.08);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-variant-numeric: tabular-nums;
+  }
+  .timer-wrap.low { background: rgba(181,67,45,0.35); }
+  #timer { font-size: 18px; font-weight: 700; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 80px 16px; }
+  .intro {
+    background: var(--card);
+    border-radius: 10px;
+    padding: 22px 22px;
+    margin-bottom: 20px;
+    border-top: 4px solid var(--gold);
+  }
+  .intro h1 { margin: 0 0 8px 0; font-family: 'Cairo'; font-size: 20px; color: var(--green); }
+  .intro p { margin: 4px 0; font-size: 14px; color: #55503f; line-height: 1.8; }
+  .name-field { margin-top: 16px; }
+  .name-field label { display: block; font-size: 13px; font-weight: 700; color: var(--green); margin-bottom: 6px; }
+  .name-field input {
+    width: 100%;
+    padding: 11px 12px;
+    border-radius: 8px;
+    border: 1.5px solid #ddd6c4;
+    font-size: 14px;
+    font-family: inherit;
+    background: #fbfaf6;
+  }
+  .name-field input:focus { outline: none; border-color: var(--gold); }
+  #name-error { color: var(--danger); font-size: 12px; margin-top: 5px; display: none; }
+  .progress-bar { height: 6px; background: #e4ded0; border-radius: 3px; overflow: hidden; margin-top: 14px; }
+  .progress-fill { height: 100%; width: 0%; background: var(--gold); transition: width 0.2s ease; }
+  #start-btn, #submit-btn, #retry-btn, #send-btn {
+    background: var(--green);
+    color: var(--cream);
+    border: none;
+    padding: 12px 26px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 14px;
+  }
+  #send-btn { background: var(--gold); color: var(--ink); }
+  #start-btn:hover, #submit-btn:hover, #retry-btn:hover { background: var(--green-light); }
+  #send-btn:hover { opacity: 0.9; }
+  .q-card { background: var(--card); border-radius: 10px; padding: 18px 20px; margin-bottom: 14px; border: 1px solid #e9e3d3; }
+  .q-num { display: inline-block; font-size: 11px; font-weight: 700; color: var(--gold); margin-bottom: 6px; }
+  .q-text { font-size: 15px; font-weight: 700; margin-bottom: 12px; line-height: 1.7; }
+  .opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 10px;
+    border-radius: 6px;
+    margin-bottom: 6px;
+    cursor: pointer;
+    font-size: 13.8px;
+    line-height: 1.6;
+    border: 1px solid transparent;
+  }
+  .opt:hover { background: #f2eee0; }
+  .opt input { margin-top: 3px; flex-shrink: 0; }
+  .opt.selected { background: #EEF2E7; border-color: var(--green); }
+  .opt.correct { background: #E4F3E9; border-color: var(--ok); }
+  .opt.incorrect { background: #FBEAE5; border-color: var(--danger); }
+  .review-tag { font-size: 11px; font-weight: 700; margin-left: 6px; padding: 2px 7px; border-radius: 4px; }
+  .review-tag.ok { background: var(--ok); color: white; }
+  .review-tag.bad { background: var(--danger); color: white; }
+  #submit-bar { position: sticky; bottom: 0; background: var(--cream); padding: 14px 0 6px 0; border-top: 1px solid #e4ded0; text-align: center; }
+  .hidden { display: none !important; }
+  .score-card { text-align: center; background: var(--card); border-radius: 10px; padding: 30px 20px; border-top: 4px solid var(--gold); margin-bottom: 20px; }
+  .score-name { font-size: 14px; color: var(--muted); margin-bottom: 6px; }
+  .score-big { font-family: 'Cairo'; font-size: 42px; font-weight: 800; color: var(--green); }
+  .score-sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .pass-tag { display: inline-block; margin-top: 12px; padding: 6px 16px; border-radius: 20px; font-weight: 700; font-size: 13px; }
+  .pass-tag.pass { background: #E4F3E9; color: var(--ok); }
+  .pass-tag.fail { background: #FBEAE5; color: var(--danger); }
+  .unanswered-note { font-size: 12px; color: var(--danger); margin-top: 6px; }
+  .send-note { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  footer { text-align: center; font-size: 11px; color: var(--muted); padding: 20px 0 10px 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span class="eyebrow">تدريب فريق المبيعات</span>
+    <span class="title">امتحان: مهارات البيع العقاري السبع</span>
+  </div>
+  <div class="timer-wrap" id="timer-wrap">
+    <span id="timer">10:00</span>
+  </div>
+</header>
+
+<main>
+
+  <div id="intro-screen">
+    <div class="intro">
+      <h1>قبل ما تبدأ</h1>
+      <p>هذا الامتحان مبني على فيديو "٧ مهارات أساسية للبائع العقاري المحترف" للدكتور شريف حماد، ومعادلة النجاح (S-K-A). الامتحان يتكوّن من <strong>٢٠ سؤال</strong> ومدته <strong>١٠ دقائق</strong>.</p>
+      <p>المؤقت يبدأ فور الضغط على "ابدأ الامتحان" ولا يمكن إيقافه، وينتهي الامتحان تلقائيًا عند انتهاء الوقت. درجة النجاح هي ٧٠٪ (١٤ من ٢٠).</p>
+      <div class="name-field">
+        <label for="user-name">الاسم بالكامل</label>
+        <input type="text" id="user-name" placeholder="اكتب اسمك هنا">
+        <div id="name-error">من فضلك اكتب اسمك قبل بدء الامتحان</div>
+      </div>
+      <button id="start-btn">ابدأ الامتحان</button>
+    </div>
+  </div>
+
+  <div id="quiz-screen" class="hidden">
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    <div id="questions-container" style="margin-top:18px;"></div>
+    <div id="submit-bar">
+      <div id="unanswered-note" class="unanswered-note hidden"></div>
+      <button id="submit-btn">تسليم الامتحان</button>
+    </div>
+  </div>
+
+  <div id="result-screen" class="hidden">
+    <div class="score-card">
+      <div class="score-name" id="score-name"></div>
+      <div class="score-big" id="score-big">٠ / ٢٠</div>
+      <div class="score-sub" id="score-sub">٠٪ إجابات صحيحة</div>
+      <div id="pass-tag" class="pass-tag"></div>
+      <div id="auto-send-status" class="send-note">جارِ إرسال النتيجة تلقائيًا...</div>
+      <div>
+        <button id="send-btn">إعادة إرسال النتيجة عبر البريد يدويًا</button>
+      </div>
+      <div class="send-note">استخدم الزرار ده بس لو ظهرت رسالة إن الإرسال التلقائي فشل.</div>
+    </div>
+    <div id="review-container"></div>
+    <div style="text-align:center;">
+      <button id="retry-btn">إعادة الامتحان</button>
+    </div>
+  </div>
+
+</main>
+
+<footer>تدريب فريق المبيعات — نسخة داخلية</footer>
+
+<script>
+const RESULT_EMAIL = "mohamedlotfybd@gmail.com";
+
+const QUESTIONS = [
+  {
+    q: "ما هي أول مهارة من المهارات السبع التي يبدأ بها البائع تعامله مع العميل؟",
+    options: ["التفاوض", "خلق الألفة", "الإقناع", "الكاريزما والتأثير الذاتي"],
+    correct: 1
+  },
+  {
+    q: "مهارة \"خلق الألفة\" تعني بشكل أساسي:",
+    options: [
+      "إغلاق الصفقة بسرعة قبل أي حوار",
+      "كسر الجليد والترحيب بالعميل لبناء راحة أولية معه",
+      "التفاوض المباشر على السعر",
+      "تقديم عرض تقديمي مؤثر"
+    ],
+    correct: 1
+  },
+  {
+    q: "مهارة \"بناء العروض التقديمية\" تركز على:",
+    options: [
+      "قراءة لغة جسد العميل",
+      "القدرة على تقديم عرض مقنع ومؤثر يوصل قيمة المنتج",
+      "إدارة الحوار للوصول لنتائج مرضية",
+      "فهم مشاعر العميل بعمق"
+    ],
+    correct: 1
+  },
+  {
+    q: "\"لغة الجسد\" كمهارة بيعية تعني:",
+    options: [
+      "التحدث بصوت عالٍ طوال اللقاء",
+      "قراءة لغة جسد العميل وتوظيف لغة جسدك أنت بشكل احترافي",
+      "حفظ نصوص جاهزة وإلقاءها دون تفاعل",
+      "تجنب أي تواصل بصري مع العميل"
+    ],
+    correct: 1
+  },
+  {
+    q: "مهارة \"التفاوض\" في المبيعات العقارية تعني:",
+    options: [
+      "إقناع العميل بالشراء بأي ثمن كان",
+      "إدارة الحوار للوصول إلى نتيجة مرضية للطرفين",
+      "رفض كل طلبات العميل تلقائيًا",
+      "تجاهل اعتراضات العميل تمامًا"
+    ],
+    correct: 1
+  },
+  {
+    q: "\"الكاريزما والتأثير الذاتي\" تعتمد بشكل أساسي على:",
+    options: [
+      "حفظ كل تفاصيل السوق رقميًا",
+      "بناء حضور شخصي قوي يترك أثرًا لدى العميل",
+      "معرفة القوانين العقارية فقط",
+      "إتقان لغة أجنبية"
+    ],
+    correct: 1
+  },
+  {
+    q: "مهارة \"الإقناع\" تختلف عن \"التفاوض\" في أنها:",
+    options: [
+      "تركز على التأثير في قرار العميل، وليس فقط الوصول لاتفاق بين طرفين",
+      "تعني تخفيض السعر دائمًا",
+      "لا علاقة لها بسلوك العميل",
+      "تُستخدم فقط بعد إتمام البيع"
+    ],
+    correct: 0
+  },
+  {
+    q: "\"الذكاء العاطفي والاجتماعي\" في البيع العقاري يعني:",
+    options: [
+      "تجاهل مشاعر العميل والتركيز على الأرقام فقط",
+      "فهم مشاعر واحتياجات العميل بعمق",
+      "إظهار عدم الاهتمام لخلق شعور بالندرة",
+      "التحدث فقط عن مميزات المنتج التقنية"
+    ],
+    correct: 1
+  },
+  {
+    q: "كم عدد المهارات الأساسية التي ذكرها د. شريف حماد للبائع العقاري المحترف؟",
+    options: ["خمس مهارات", "ست مهارات", "سبع مهارات", "ثماني مهارات"],
+    correct: 2
+  },
+  {
+    q: "معادلة النجاح التي طرحها د. شريف حماد تُعرف اختصارًا بـ:",
+    options: ["S-K-A", "A-B-C", "S-M-A-R-T", "K-P-I"],
+    correct: 0
+  },
+  {
+    q: "الحرف S في معادلة SKA يرمز إلى:",
+    options: ["Sales (المبيعات)", "Skills (المهارات)", "Success (النجاح)", "Strategy (الاستراتيجية)"],
+    correct: 1
+  },
+  {
+    q: "الحرف K في معادلة SKA يرمز إلى:",
+    options: ["Knowledge (المعرفة)", "Karisma (الكاريزما)", "Key (المفتاح)", "Kindness (اللطف)"],
+    correct: 0
+  },
+  {
+    q: "\"المعرفة\" (Knowledge) في معادلة النجاح تشمل بحسب الفيديو:",
+    options: [
+      "حفظ أرقام هواتف العملاء فقط",
+      "وضع السوق، والمنطقة الجغرافية، وسلوك العميل",
+      "لغة الجسد فقط",
+      "مهارات التفاوض فقط"
+    ],
+    correct: 1
+  },
+  {
+    q: "الحرف A في معادلة SKA يشير إلى:",
+    options: ["Attitude (الاتجاه النفسي / الموقف الداخلي)", "Ability (القدرة الجسدية)", "Age (العمر)", "Area (المنطقة)"],
+    correct: 0
+  },
+  {
+    q: "أي مما يلي ليست من المهارات السبع التي ذكرها د. شريف حماد؟",
+    options: ["خلق الألفة", "التفاوض", "التسعير الحكومي للأراضي", "الذكاء العاطفي والاجتماعي"],
+    correct: 2
+  },
+  {
+    q: "بحسب الفيديو، سوق العقارات في مصر اليوم يعتمد بشكل أساسي على:",
+    options: [
+      "الحظ فقط",
+      "العلاقات الشخصية فقط",
+      "العلم والمهارة والفهم العميق لسلوك العميل",
+      "الإعلانات فقط"
+    ],
+    correct: 2
+  },
+  {
+    q: "الفرق بين البائع الناجح والبائع العادي بحسب الفيديو يكمن في:",
+    options: [
+      "عدد ساعات العمل فقط",
+      "امتلاك المهارات السبع وتطبيقها باستمرار",
+      "حجم الشركة التي يعمل بها",
+      "نوع السيارة التي يمتلكها"
+    ],
+    correct: 1
+  },
+  {
+    q: "ما الهدف الأساسي من مهارة \"بناء العروض التقديمية\" في اللقاء مع العميل؟",
+    options: [
+      "إعطاء معلومات عشوائية غير مرتبة",
+      "تقديم عرض مقنع يوصل قيمة المنتج بوضوح وتأثير",
+      "قراءة نص جاهز دون أي تفاعل مع العميل",
+      "تجنب الإجابة عن أسئلة العميل"
+    ],
+    correct: 1
+  },
+  {
+    q: "متى يجب استخدام \"الذكاء العاطفي\" مع العميل؟",
+    options: [
+      "فقط بعد إغلاق الصفقة",
+      "طوال فترة التعامل، لفهم احتياجاته ومشاعره الحقيقية",
+      "فقط في حالة اعتراضه على السعر",
+      "لا حاجة لاستخدامه في البيع العقاري"
+    ],
+    correct: 1
+  },
+  {
+    q: "الفيديو موجه بشكل خاص لـ:",
+    options: [
+      "المبتدئين في المجال العقاري فقط",
+      "العاملين في المبيعات الذين يريدون مضاعفة نتائجهم",
+      "أصحاب الشركات الذين يبحثون عن تطوير فريق المبيعات",
+      "كل ما سبق"
+    ],
+    correct: 3
+  }
+];
+
+const TIME_LIMIT = 10 * 60;
+let timeLeft = TIME_LIMIT;
+let timerInterval = null;
+let answers = new Array(QUESTIONS.length).fill(null);
+let submitted = false;
+let userName = "";
+let timedOutFlag = false;
+
+const introScreen = document.getElementById('intro-screen');
+const quizScreen = document.getElementById('quiz-screen');
+const resultScreen = document.getElementById('result-screen');
+const timerEl = document.getElementById('timer');
+const timerWrap = document.getElementById('timer-wrap');
+const questionsContainer = document.getElementById('questions-container');
+const progressFill = document.getElementById('progress-fill');
+const nameInput = document.getElementById('user-name');
+const nameError = document.getElementById('name-error');
+
+function toArabicDigits(str) {
+  const map = {'0':'٠','1':'١','2':'٢','3':'٣','4':'٤','5':'٥','6':'٦','7':'٧','8':'٨','9':'٩'};
+  return String(str).replace(/[0-9]/g, d => map[d]);
+}
+
+function renderQuestions() {
+  questionsContainer.innerHTML = '';
+  QUESTIONS.forEach((item, qi) => {
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    const numTag = document.createElement('div');
+    numTag.className = 'q-num';
+    numTag.textContent = 'سؤال ' + toArabicDigits(qi + 1) + ' من ' + toArabicDigits(QUESTIONS.length);
+    const qText = document.createElement('div');
+    qText.className = 'q-text';
+    qText.textContent = item.q;
+    card.appendChild(numTag);
+    card.appendChild(qText);
+
+    item.options.forEach((opt, oi) => {
+      const label = document.createElement('label');
+      label.className = 'opt';
+      label.id = 'opt-' + qi + '-' + oi;
+      const input = document.createElement('input');
+      input.type = 'radio';
+      input.name = 'q' + qi;
+      input.value = oi;
+      input.addEventListener('change', () => {
+        answers[qi] = oi;
+        document.querySelectorAll('[id^="opt-' + qi + '-"]').forEach(el => el.classList.remove('selected'));
+        label.classList.add('selected');
+        updateProgress();
+      });
+      const span = document.createElement('span');
+      span.textContent = opt;
+      label.appendChild(input);
+      label.appendChild(span);
+      card.appendChild(label);
+    });
+
+    questionsContainer.appendChild(card);
+  });
+}
+
+function updateProgress() {
+  const answered = answers.filter(a => a !== null).length;
+  progressFill.style.width = (answered / QUESTIONS.length * 100) + '%';
+}
+
+function formatTime(s) {
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  return toArabicDigits(String(m).padStart(2,'0')) + ':' + toArabicDigits(String(sec).padStart(2,'0'));
+}
+
+function startTimer() {
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    timerEl.textContent = formatTime(Math.max(timeLeft,0));
+    if (timeLeft <= 60) timerWrap.classList.add('low');
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      finishExam(true);
+    }
+  }, 1000);
+}
+
+document.getElementById('start-btn').addEventListener('click', () => {
+  const name = nameInput.value.trim();
+  if (!name) {
+    nameError.style.display = 'block';
+    return;
+  }
+  userName = name;
+  nameError.style.display = 'none';
+  introScreen.classList.add('hidden');
+  quizScreen.classList.remove('hidden');
+  renderQuestions();
+  startTimer();
+});
+
+document.getElementById('submit-btn').addEventListener('click', () => {
+  const answered = answers.filter(a => a !== null).length;
+  if (answered < QUESTIONS.length) {
+    const note = document.getElementById('unanswered-note');
+    note.textContent = 'لسه فاضل ' + toArabicDigits(QUESTIONS.length - answered) + ' سؤال بدون إجابة. لو تسلّم كده هتتحسب غلط. اضغط تسليم تاني للتأكيد.';
+    note.classList.remove('hidden');
+    if (!document.getElementById('submit-btn').dataset.confirmArmed) {
+      document.getElementById('submit-btn').dataset.confirmArmed = '1';
+      return;
+    }
+  }
+  finishExam(false);
+});
+
+function finishExam(timedOut) {
+  if (submitted) return;
+  submitted = true;
+  timedOutFlag = timedOut;
+  clearInterval(timerInterval);
+  quizScreen.classList.add('hidden');
+  resultScreen.classList.remove('hidden');
+
+  let score = 0;
+  const reviewContainer = document.getElementById('review-container');
+  reviewContainer.innerHTML = '';
+
+  QUESTIONS.forEach((item, qi) => {
+    const isCorrect = answers[qi] === item.correct;
+    if (isCorrect) score++;
+
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    const numTag = document.createElement('div');
+    numTag.className = 'q-num';
+    numTag.innerHTML = 'سؤال ' + toArabicDigits(qi+1) + ' &nbsp;' +
+      (isCorrect ? '<span class="review-tag ok">صحيحة</span>' : '<span class="review-tag bad">غير صحيحة</span>');
+    const qText = document.createElement('div');
+    qText.className = 'q-text';
+    qText.textContent = item.q;
+    card.appendChild(numTag);
+    card.appendChild(qText);
+
+    item.options.forEach((opt, oi) => {
+      const row = document.createElement('div');
+      row.className = 'opt';
+      if (oi === item.correct) row.classList.add('correct');
+      if (oi === answers[qi] && oi !== item.correct) row.classList.add('incorrect');
+      row.textContent = opt + (oi === item.correct ? '  ✓' : (oi === answers[qi] ? '  ✗ (إجابتك)' : ''));
+      card.appendChild(row);
+    });
+
+    reviewContainer.appendChild(card);
+  });
+
+  const pct = Math.round((score / QUESTIONS.length) * 100);
+  document.getElementById('score-name').textContent = userName;
+  document.getElementById('score-big').textContent = toArabicDigits(score) + ' / ' + toArabicDigits(QUESTIONS.length);
+  document.getElementById('score-sub').textContent = toArabicDigits(pct) + '٪ إجابات صحيحة' + (timedOut ? ' — انتهى الوقت' : '');
+  const passTag = document.getElementById('pass-tag');
+  if (pct >= 70) {
+    passTag.textContent = 'ناجح';
+    passTag.classList.add('pass');
+  } else {
+    passTag.textContent = 'غير ناجح — يُنصح بالإعادة';
+    passTag.classList.add('fail');
+  }
+
+  window._examResult = { name: userName, score: score, total: QUESTIONS.length, pct: pct, timedOut: timedOut };
+  sendToFormspree(window._examResult);
+}
+
+const FORMSPREE_ENDPOINT = "https://formspree.io/f/mojgwkqp";
+
+function sendToFormspree(r) {
+  const statusEl = document.getElementById('auto-send-status');
+  const status = r.pct >= 70 ? 'ناجح' : 'غير ناجح';
+  fetch(FORMSPREE_ENDPOINT, {
+    method: 'POST',
+    headers: { 'Accept': 'application/json' },
+    body: new URLSearchParams({
+      'الاسم': r.name,
+      'النتيجة': r.score + ' من ' + r.total,
+      'النسبة': r.pct + '%',
+      'الحالة': status,
+      'انتهى الوقت': r.timedOut ? 'نعم' : 'لا',
+      'التاريخ': new Date().toLocaleString('ar-EG'),
+      '_subject': 'نتيجة امتحان مهارات البيع العقاري - ' + r.name
+    })
+  }).then(res => {
+    if (res.ok) {
+      statusEl.textContent = '✓ تم إرسال النتيجة تلقائيًا بنجاح';
+      statusEl.style.color = 'var(--ok)';
+    } else {
+      throw new Error('send failed');
+    }
+  }).catch(() => {
+    statusEl.textContent = '⚠ لم يتم الإرسال التلقائي — استخدم الزرار تحت لإرسال النتيجة يدويًا';
+    statusEl.style.color = 'var(--danger)';
+  });
+}
+
+document.getElementById('send-btn').addEventListener('click', () => {
+  const r = window._examResult;
+  if (!r) return;
+  const status = r.pct >= 70 ? 'ناجح' : 'غير ناجح';
+  const subject = 'نتيجة امتحان مهارات البيع العقاري - ' + r.name;
+  const bodyLines = [
+    'الاسم: ' + r.name,
+    'النتيجة: ' + r.score + ' من ' + r.total + ' (' + r.pct + '%)',
+    'الحالة: ' + status,
+    r.timedOut ? 'ملاحظة: انتهى الوقت قبل تسليم كل الأسئلة' : '',
+    'التاريخ: ' + new Date().toLocaleString('ar-EG')
+  ].filter(Boolean).join('\n');
+  const mailto = 'mailto:' + RESULT_EMAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(bodyLines);
+  window.location.href = mailto;
+});
+
+document.getElementById('retry-btn').addEventListener('click', () => {
+  timeLeft = TIME_LIMIT;
+  answers = new Array(QUESTIONS.length).fill(null);
+  submitted = false;
+  timerWrap.classList.remove('low');
+  timerEl.textContent = formatTime(TIME_LIMIT);
+  document.getElementById('submit-btn').dataset.confirmArmed = '';
+  document.getElementById('unanswered-note').classList.add('hidden');
+  document.getElementById('pass-tag').className = 'pass-tag';
+  resultScreen.classList.add('hidden');
+  nameInput.value = '';
+  introScreen.classList.remove('hidden');
+});
+</script>
+
+</body>
+</html>
